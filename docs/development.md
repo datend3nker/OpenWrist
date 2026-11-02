@@ -127,6 +127,10 @@ exist; images are shared from `en-US`.
   `adb exec-out screencap -p > 1.png`. They are in `phoneScreenshots`
   because that is the folder phone clients show. Assumption: whether the
   repositories would also show a `wearScreenshots` folder was not checked.
+  The current ten show the release look (blue). They were taken from a
+  release build signed with the debug key, because a debug build is orange.
+  `branding/screenshots/` keeps a copy of the same images in the order of
+  `phoneScreenshots`. The app icon of Immich Wear did not load in them.
 - `changelogs/<versionCode>.txt` holds the release notes of one version,
   at most 500 bytes. Add one file per locale for every release, named after
   the `versionCode` in `app/build.gradle.kts`.
