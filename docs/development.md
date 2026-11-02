@@ -117,7 +117,9 @@ exist; images are shared from `en-US`.
   `#F57C00`, debug builds). Render with
   `rsvg-convert -w 192 -h 192 -o icon-release-192.png branding/Icon.svg`;
   for debug, first replace `#1976d2` with `#f57c00` in a copy of the SVG.
-  No raster mipmaps are needed: `minSdk` is 30, adaptive icons only.
+  No raster mipmaps are needed: `minSdk` is 30, adaptive icons only. The
+  same drawables draw the logo on the start screen (`AppListScreen`), and
+  the README shows `icon-release-192.png`.
 - The screenshots are taken on the Wear OS emulator with
   `adb exec-out screencap -p > 1.png`. They are in `phoneScreenshots`
   because that is the folder phone clients show. Assumption: whether the

@@ -1,12 +1,21 @@
 package io.github.datend3nker.openwrist.presentation
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.paint
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
@@ -34,6 +43,7 @@ fun AppListScreen(
 
     ScreenScaffold(scrollState = listState) { contentPadding ->
         TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
+            item { LauncherLogo() }
             item { ListHeader { Text(stringResource(R.string.app_name)) } }
             item {
                 Button(
@@ -116,3 +126,27 @@ private fun RefreshButton(
             )
     }
 }
+
+/**
+ * The launcher icon as a round logo. It is built from the two launcher
+ * drawables, so release builds show it blue and debug builds orange.
+ */
+@Composable
+private fun LauncherLogo() {
+    Box(
+        modifier =
+            Modifier
+                .size(LogoSize)
+                .clip(CircleShape)
+                .paint(painterResource(R.drawable.ic_launcher_background)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.size(LogoSize),
+        )
+    }
+}
+
+private val LogoSize = 48.dp
