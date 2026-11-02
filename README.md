@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="branding/png/icon-release-192.png" alt="OpenWrist icon" width="96">
+</p>
+
 # OpenWrist
 
 An unofficial, free and open source third-party client for Wear OS that uses
