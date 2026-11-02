@@ -15,15 +15,15 @@
     <path
         android:fillColor="#FFFFFF"
         android:fillType="evenOdd"
-        android:pathData="M256,151a105,105 0 1 1 0,210a105,105 0 1 1 0,-210zM256,176a80,80 0 1 0 0,160a80,80 0 1 0 0,-160z" />
+        android:pathData="M256,136a120,120 0 1 1 0,240a120,120 0 1 1 0,-240zM256,164a92,92 0 1 0 0,184a92,92 0 1 0 0,-184z" />
     <!-- Box: top, left and right face -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M256,200L301,226L256,252L211,226z" />
+        android:pathData="M256,183.2L314.5,217L256,250.8L197.5,217z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M207.5,232L252.5,258L252.5,310L207.5,284z" />
+        android:pathData="M192.9,224.8L251.4,258.6L251.4,326.2L192.9,292.4z" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M304.5,232L304.5,284L259.5,310L259.5,258z" />
+        android:pathData="M319.1,224.8L319.1,292.4L260.6,326.2L260.6,258.6z" />
 </vector>
