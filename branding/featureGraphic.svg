@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Feature graphic of the store listing, 1024 x 500. Text uses Noto Sans.
+     Render: rsvg-convert -w 1024 -h 500 -o featureGraphic.png featureGraphic.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <rect width="1024" height="500" fill="#1976d2"/>
+  <circle cx="270" cy="250" r="190" fill="#0d47a1"/>
+  <g transform="translate(70 50) scale(0.78)">
+    <path fill="#ffffff" d="M216,100h80v70h-80zM216,342h80v70h-80z"/>
+    <path fill="#ffffff" fill-rule="evenodd" d="M256,136a120,120 0 1 1 0,240a120,120 0 1 1 0,-240zM256,164a92,92 0 1 0 0,184a92,92 0 1 0 0,-184z"/>
+    <path fill="#ffffff" d="M256,183.2L314.5,217L256,250.8L197.5,217z"/>
+    <path fill="#ffffff" d="M192.9,224.8L251.4,258.6L251.4,326.2L192.9,292.4z"/>
+    <path fill="#ffffff" d="M319.1,224.8L319.1,292.4L260.6,326.2L260.6,258.6z"/>
+  </g>
+  <text x="520" y="245" font-family="Noto Sans" font-weight="700" font-size="84" fill="#ffffff">OpenWrist</text>
+  <text x="522" y="305" font-family="Noto Sans" font-size="34" fill="#bbdefb">Unofficial client for F-Droid</text>
+  <text x="522" y="350" font-family="Noto Sans" font-size="34" fill="#bbdefb">repositories on Wear OS</text>
+</svg>

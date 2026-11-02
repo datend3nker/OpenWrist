@@ -120,6 +120,9 @@ exist; images are shared from `en-US`.
   No raster mipmaps are needed: `minSdk` is 30, adaptive icons only. The
   same drawables draw the logo on the start screen (`AppListScreen`), and
   the README shows `icon-release-192.png`.
+- `images/featureGraphic.png` (1024 × 500) is rendered from
+  `branding/featureGraphic.svg` (text in Noto Sans) with
+  `rsvg-convert -w 1024 -h 500`.
 - The screenshots are taken on the Wear OS emulator with
   `adb exec-out screencap -p > 1.png`. They are in `phoneScreenshots`
   because that is the folder phone clients show. Assumption: whether the
