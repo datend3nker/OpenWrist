@@ -56,6 +56,9 @@ class AppContainer(
         }
     }
 
+    /** Refreshes all enabled repositories in the background, see [RefreshWorker]. */
+    fun startRefresh() = RefreshWorker.start(appContext)
+
     /**
      * Enables, disables and adds repositories. It stores the index of a new
      * repository itself, so it needs the same compatibility checker.

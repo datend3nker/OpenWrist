@@ -28,7 +28,7 @@ fun RepositoriesScreen(
     onRepositoryClick: (repoId: Long) -> Unit,
     onAddClick: () -> Unit,
 ) {
-    val viewModel = containerViewModel { RepositoriesViewModel(it.repoManager, it.repoRefresher, it.appScope) }
+    val viewModel = containerViewModel { RepositoriesViewModel(it.repoManager, it.appScope, it::startRefresh) }
     val repositories by viewModel.repositories.collectAsStateWithLifecycle()
     val listState = rememberTransformingLazyColumnState()
 

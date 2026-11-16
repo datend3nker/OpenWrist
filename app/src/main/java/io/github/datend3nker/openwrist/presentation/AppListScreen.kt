@@ -27,7 +27,7 @@ fun AppListScreen(
     onRepositoriesClick: () -> Unit,
 ) {
     val viewModel =
-        containerViewModel { AppListViewModel(it.watchApps, it.repoRefresher, it.appScope) }
+        containerViewModel { AppListViewModel(it.watchApps, it.repoRefresher, it::startRefresh) }
     val apps by viewModel.apps.collectAsStateWithLifecycle(initialValue = null)
     val refreshState by viewModel.refreshState.collectAsStateWithLifecycle()
     val listState = rememberTransformingLazyColumnState()

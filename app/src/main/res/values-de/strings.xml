@@ -42,6 +42,8 @@
     <string name="update_other_store_text">%1$s hat diese App installiert. Trotzdem mit OpenWrist aktualisieren? Spätere Updates kommen dann eventuell von OpenWrist.</string>
     <string name="uninstall">Deinstallieren</string>
     <string name="uninstall_error">Deinstallieren fehlgeschlagen (Status %1$d)</string>
+    <string name="notification_channel_refresh">Repository-Aktualisierung</string>
+    <string name="notification_refresh">Repositorys werden aktualisiert…</string>
     <string name="notification_channel_updates">App-Updates</string>
     <plurals name="notification_updates">
         <item quantity="one">%d App-Update verfügbar</item>

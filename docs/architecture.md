@@ -40,6 +40,9 @@ All modules live in one Gradle project.
    repository. It downloads the index, checks its signature and stores it.
    This happens on start when an index is missing or older than a day, and
    when the user taps "Refresh".
+   These refreshes run in `RefreshWorker` (in `app`), a WorkManager worker
+   that runs as a foreground service, so the watch does not freeze the app
+   while it stores the index ([ADR 0008](decisions/0008-refresh-as-foreground-work.md)).
 3. While storing, every version is checked with `WatchCompatibilityChecker`.
    It accepts a version only if it declares `android.hardware.type.watch` and
    the F-Droid library's checker accepts it (SDK version, ABI of native code,
