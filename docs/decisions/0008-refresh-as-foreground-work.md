@@ -14,14 +14,19 @@ seconds with the app in front, was still not stored after 15 minutes.
 
 ## Decision
 
-`RefreshWorker` runs these refreshes as unique one-time WorkManager work
-and promotes itself to a foreground service of type `dataSync`, with a low
-importance notification while it runs. A second request while one is
-queued or running is ignored. `RepoRefresher` stays unchanged in `repo`.
+`RefreshWorker` runs these refreshes as unique, expedited one-time
+WorkManager work and promotes itself to a foreground service of type
+`dataSync`, with a low importance notification while it runs. Expedited,
+so it starts while the app is still in front, which Android requires for
+starting a foreground service. A second request while one is queued or
+running is ignored. If a refresh of the daily check is already running, the
+worker waits for it, so the foreground service protects that one too.
+`RepoRefresher` stays unchanged in `repo`.
 
 If Android does not allow starting the foreground service, because the app
-went to the background before the worker started, the refresh still runs
-without it.
+went to the background before the worker started, the refresh runs in the
+app scope as before. As plain work it would be stopped by WorkManager after
+10 minutes.
 
 The daily `UpdateCheckWorker` keeps refreshing inside its own job.
 Assumption, not verified: the watch does not freeze an app while one of its
@@ -32,9 +37,8 @@ jobs runs.
 - Keep the coroutine in the app scope: the watch freezes it, see above.
 - An own foreground service without WorkManager: more code for the service
   lifecycle, which WorkManager already handles.
-- Expedited work: on Android 12 and later it runs as an expedited job, not
-  as a foreground service. Whether the watch freezes such a job is not
-  known, so it was not chosen.
+- Plain, not expedited work: it may start later, when the app is already
+  in the background and may no longer start a foreground service.
 
 ## Consequences
 

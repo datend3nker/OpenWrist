@@ -10,8 +10,12 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.ForegroundInfo
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import io.github.datend3nker.openwrist.repo.RefreshState
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private const val CHANNEL_ID = "refresh"
 
@@ -30,19 +34,31 @@ class RefreshWorker(
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        val container = (applicationContext as OpenWristApplication).container
+        val refresher = container.repoRefresher
         try {
             setForeground(foregroundInfo())
         } catch (e: IllegalStateException) {
             // Android does not allow starting a foreground service while the
             // app is in the background, for example when the user left the
-            // screen before this worker started. The refresh still runs, it
-            // can only be frozen again.
-            Log.w(TAG, "Refreshing without a foreground service", e)
+            // screen before this worker started. As plain work, WorkManager
+            // would stop the refresh after 10 minutes. In the app scope it
+            // has no time limit, but the watch can freeze it again.
+            Log.w(TAG, "No foreground service allowed, refreshing in the app scope", e)
+            container.appScope.launch { refresher.refresh() }
+            return Result.success()
         }
         // RepoRefresher shows failures in the app, so they are not retried here.
-        (applicationContext as OpenWristApplication).container.repoRefresher.refresh()
+        refresher.refresh()
+        // refresh() returns at once while another refresh runs, for example
+        // the one of the daily UpdateCheckWorker. Waiting for it keeps the
+        // foreground service up, so that refresh is not frozen either.
+        refresher.state.first { it !is RefreshState.Running }
         return Result.success()
     }
+
+    /** Needed for expedited work on Android 11, where it runs as a foreground service. */
+    override suspend fun getForegroundInfo(): ForegroundInfo = foregroundInfo()
 
     private fun foregroundInfo(): ForegroundInfo {
         NotificationManagerCompat.from(applicationContext).createNotificationChannel(
@@ -65,9 +81,16 @@ class RefreshWorker(
         private const val TAG = "RefreshWorker"
         private const val WORK_NAME = "repo-refresh"
 
-        /** Starts a refresh. Keeps one that is already queued or running. */
+        /**
+         * Starts a refresh. Keeps one that is already queued or running.
+         * Expedited, so it starts while the app is still in front and may
+         * start the foreground service.
+         */
         fun start(context: Context) {
-            val request = OneTimeWorkRequestBuilder<RefreshWorker>().build()
+            val request =
+                OneTimeWorkRequestBuilder<RefreshWorker>()
+                    .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                    .build()
             WorkManager
                 .getInstance(context)
                 .enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.KEEP, request)

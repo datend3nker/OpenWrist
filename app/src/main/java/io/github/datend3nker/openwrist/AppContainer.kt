@@ -30,7 +30,11 @@ class AppContainer(
 ) {
     private val appContext = context.applicationContext
 
-    /** For work that must go on when the user leaves a screen, such as a refresh. */
+    /**
+     * For work that must go on when the user leaves a screen, such as an
+     * installation. Refreshes run in [RefreshWorker] instead, as the watch
+     * may freeze work here once the app is in the background.
+     */
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val db: FDroidDatabase by lazy {
