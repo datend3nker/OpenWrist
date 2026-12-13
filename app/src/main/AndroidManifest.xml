@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Installing apps through PackageInstaller. The user allows it once. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Since Android 12, an update of an app OpenWrist installed itself needs no
+         confirmation: the user already tapped Update. Granted without asking. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- Uninstalling apps through PackageInstaller. Granted without asking;
          Android still asks the user to confirm every uninstallation. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />

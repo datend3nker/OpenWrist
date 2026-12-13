@@ -139,6 +139,13 @@ class ApkInstaller(
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     setPackageSource(PackageInstaller.PACKAGE_SOURCE_STORE)
                 }
+                // Android decides: an update of an app this store installed goes
+                // through without the confirmation (UPDATE_PACKAGES_WITHOUT_USER_ACTION).
+                // A first install, or an app another store or ADB installed, still
+                // asks, as STATUS_PENDING_USER_ACTION.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    setRequireUserAction(SessionParams.USER_ACTION_NOT_REQUIRED)
+                }
             }
         val sessionId = installer.createSession(params)
         installer.openSession(sessionId).use { session ->
