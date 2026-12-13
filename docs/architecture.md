@@ -72,6 +72,8 @@ preview asks the user to compare the fingerprint.
 Repository links (`fdroidrepos://` and `fdroidrepo://`, as repositories
 publish them) open the same screen with the address filled in, so nothing
 has to be typed. The user still loads the preview and adds the repository.
+A link opened while OpenWrist is open does the same: the activity is single
+top and takes it in `onNewIntent`, and an add in progress is cancelled.
 OpenWrist does not register `fdroid.link`, which belongs to the F-Droid
 project.
 
