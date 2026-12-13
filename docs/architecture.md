@@ -36,6 +36,9 @@ All modules live in one Gradle project.
 1. `AppContainer` (in `app`) creates the F-Droid database. On first start,
    `DefaultRepositories` adds f-droid.org (enabled) and its archive
    (disabled), each with the certificate the index must be signed with.
+   The database uses write-ahead logging, which Room leaves off on devices
+   with little memory such as watches: storing an index writes in one long
+   transaction, and without it every read waits until that is done.
 2. `RepoRefresher` runs the F-Droid library's `RepoUpdater` for every enabled
    repository. It downloads the index, checks its signature and stores it.
    This happens on start when an index is missing or older than a day, and

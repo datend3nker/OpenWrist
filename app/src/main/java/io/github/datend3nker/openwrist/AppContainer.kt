@@ -1,6 +1,7 @@
 package io.github.datend3nker.openwrist
 
 import android.content.Context
+import androidx.room.RoomDatabase
 import io.github.datend3nker.openwrist.install.ApkInstaller
 import io.github.datend3nker.openwrist.install.ApkVerifier
 import io.github.datend3nker.openwrist.install.InstallManager
@@ -38,7 +39,14 @@ class AppContainer(
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     private val db: FDroidDatabase by lazy {
-        FDroidDatabaseHolder.getDb(appContext, name = "openwrist", fixture = DefaultRepositories())
+        FDroidDatabaseHolder.getDb(appContext, name = "openwrist", fixture = DefaultRepositories()).also { db ->
+            // Room switches write-ahead logging off on devices with little memory, which
+            // watches are. The database then has one connection, and every read waits while
+            // an index is stored: on the first start, the add screen waited for the whole
+            // f-droid.org import. The F-Droid library has no option for it, so it is switched
+            // on here, before the first query opens the database file.
+            (db as RoomDatabase).openHelper.setWriteAheadLoggingEnabled(true)
+        }
     }
 
     /** Must be the same for storing the index and for reading it, see [WatchApps]. */
