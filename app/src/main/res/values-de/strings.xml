@@ -59,6 +59,8 @@
     <string name="add_repository_compare">Vergleiche vor dem Hinzufügen den Fingerprint mit dem, den das Repository veröffentlicht.</string>
     <string name="add_repository_add">Hinzufügen</string>
     <string name="add_repository_adding">Wird hinzugefügt…</string>
+    <string name="add_repository_waiting">Wartet auf die Aktualisierung von %1$s. Das kann eine Weile dauern.</string>
+    <string name="add_repository_waiting_any">Wartet auf die Aktualisierung der Repositorys. Das kann eine Weile dauern.</string>
     <string name="add_repository_exists">Dieses Repository ist schon hinzugefügt.</string>
     <string name="cancel">Abbrechen</string>
     <string name="add_repository_error_disallowed">Diese Uhr erlaubt keine Installation aus unbekannten Quellen.</string>

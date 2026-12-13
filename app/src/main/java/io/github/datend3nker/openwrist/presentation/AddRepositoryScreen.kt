@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
@@ -24,6 +25,7 @@ import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import io.github.datend3nker.openwrist.R
+import io.github.datend3nker.openwrist.repo.RefreshState
 import org.fdroid.repo.AddRepoError
 import org.fdroid.repo.AddRepoError.ErrorType
 import org.fdroid.repo.Added
@@ -43,8 +45,9 @@ fun AddRepositoryScreen(
     initialAddress: String,
     onAdded: () -> Unit,
 ) {
-    val viewModel = containerViewModel { AddRepositoryViewModel(it.repoManager) }
+    val viewModel = containerViewModel { AddRepositoryViewModel(it.repoManager, it.repoRefresher) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val refreshState by viewModel.refreshState.collectAsStateWithLifecycle()
     val listState = rememberTransformingLazyColumnState()
     // Kept here, so the address is still there after "Try again".
     val address = rememberTextFieldState(initialAddress)
@@ -63,7 +66,7 @@ fun AddRepositoryScreen(
                     } else {
                         item { Progress(stringResource(R.string.add_repository_loading)) }
                     }
-                Adding, is Added -> item { Progress(stringResource(R.string.add_repository_adding)) }
+                Adding, is Added -> adding(refreshState)
                 is AddRepoError -> {
                     item { CenteredText(errorText(current.errorType)) }
                     item { WideButton(stringResource(R.string.install_retry), onClick = viewModel::reset) }
@@ -121,6 +124,29 @@ private fun TransformingLazyColumnScope.preview(
         item { CenteredText(stringResource(R.string.add_repository_exists)) }
     }
     item { WideButton(stringResource(R.string.cancel), onClick = onCancel, tonal = true) }
+}
+
+/**
+ * The spinner while the repository is stored, and a note while another
+ * repository is updated: storing waits for that update, and a spinner
+ * alone would look stuck for minutes.
+ */
+private fun TransformingLazyColumnScope.adding(refresh: RefreshState) {
+    item { Progress(stringResource(R.string.add_repository_adding)) }
+    if (refresh is RefreshState.Running) {
+        item { CenteredText(waitingText(refresh), small = true) }
+    }
+}
+
+/** Names the repository being updated by its host, once the refresh has started on one. */
+@Composable
+private fun waitingText(refresh: RefreshState.Running): String {
+    val host = refresh.repoAddress.toUri().host
+    return if (host.isNullOrEmpty()) {
+        stringResource(R.string.add_repository_waiting_any)
+    } else {
+        stringResource(R.string.add_repository_waiting, host)
+    }
 }
 
 /** Small groups of characters, so the user can compare the fingerprint piece by piece. */
