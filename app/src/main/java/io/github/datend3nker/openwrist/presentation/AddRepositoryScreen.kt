@@ -52,7 +52,13 @@ fun AddRepositoryScreen(
     // Kept here, so the address is still there after "Try again".
     val address = rememberTextFieldState(initialAddress)
     LaunchedEffect(state) {
-        if (state is Added) onAdded()
+        if (state is Added) {
+            // The library keeps a finished add, and this view model lives as long
+            // as the activity: without the reset, the next visit saw "Added" and
+            // closed again at once, until the app restarted.
+            viewModel.reset()
+            onAdded()
+        }
     }
 
     ScreenScaffold(scrollState = listState) { contentPadding ->
