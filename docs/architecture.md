@@ -141,8 +141,8 @@ no companion app on the phone and no Google Play services.
 
 - Installs go through `PackageInstaller` sessions with
   `REQUEST_INSTALL_PACKAGES` and show the system confirmation dialog. This
-  works on the Wear OS emulator (API 37). How it behaves on real watches is
-  not verified yet (E1).
+  works on the Wear OS emulator (API 37) and on a Galaxy Watch 7 and 8 (see
+  [development.md](development.md)); other watches are not verified yet (E1).
 - `ApkVerifier` reads signing certificates with
   `getPackageArchiveInfo(GET_SIGNING_CERTIFICATES)`. Tested on API 37 only;
   that it works the same on API 30 to 32 is an assumption.
