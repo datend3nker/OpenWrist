@@ -45,6 +45,9 @@ class AppContainer(
             // an index is stored: on the first start, the add screen waited for the whole
             // f-droid.org import. The F-Droid library has no option for it, so it is switched
             // on here, before the first query opens the database file.
+            // The cast relies on the library's database being a Room database, which its
+            // interface does not promise. Should a library update change that, the app fails
+            // here on its first start, instead of silently waiting for imports again.
             (db as RoomDatabase).openHelper.setWriteAheadLoggingEnabled(true)
         }
     }
