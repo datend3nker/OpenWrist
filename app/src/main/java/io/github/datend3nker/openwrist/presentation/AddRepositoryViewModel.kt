@@ -47,7 +47,11 @@ class AddRepositoryViewModel(
     /** Only valid while the preview is shown. */
     fun add() = repoManager.addFetchedRepository()
 
-    /** Back to entering an address. */
+    /**
+     * Back to entering an address, from the preview, an error or a finished
+     * add. Not while a repository is being stored: the library cannot stop
+     * that, it would only forget it and report it as added later.
+     */
     fun reset() = repoManager.abortAddingRepository()
 
     // The library keeps the state, so a later visit would see this one.

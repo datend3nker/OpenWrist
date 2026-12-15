@@ -7,6 +7,9 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -51,13 +54,17 @@ fun AddRepositoryScreen(
     val listState = rememberTransformingLazyColumnState()
     // Kept here, so the address is still there after "Try again".
     val address = rememberTextFieldState(initialAddress)
+    // The view model and the library's state live as long as the activity, so
+    // this screen can meet an add that an earlier visit or a link started.
+    var addedHere by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state) {
         if (state is Added) {
-            // The library keeps a finished add, and this view model lives as long
-            // as the activity: without the reset, the next visit saw "Added" and
-            // closed again at once, until the app restarted.
+            // The library keeps a finished add: without the reset, the next
+            // visit saw "Added" too, until the app restarted.
             viewModel.reset()
-            onAdded()
+            // Only the screen that added the repository goes back. For another
+            // one, the reset shows the address field, which had to wait.
+            if (addedHere) onAdded()
         }
     }
 
@@ -68,11 +75,18 @@ fun AddRepositoryScreen(
                 None -> addressInput(address, onLoad = viewModel::load)
                 is Fetching ->
                     if (current.done) {
-                        preview(current, onAdd = viewModel::add, onCancel = viewModel::reset)
+                        preview(
+                            current,
+                            onAdd = {
+                                addedHere = true
+                                viewModel.add()
+                            },
+                            onCancel = viewModel::reset,
+                        )
                     } else {
                         item { Progress(stringResource(R.string.add_repository_loading)) }
                     }
-                Adding, is Added -> adding(refreshState)
+                Adding, is Added -> adding(addedHere, refreshState)
                 is AddRepoError -> {
                     item { CenteredText(errorText(current.errorType)) }
                     item { WideButton(stringResource(R.string.install_retry), onClick = viewModel::reset) }
@@ -135,10 +149,17 @@ private fun TransformingLazyColumnScope.preview(
 /**
  * The spinner while the repository is stored, and a note while another
  * repository is updated: storing waits for that update, and a spinner
- * alone would look stuck for minutes.
+ * alone would look stuck for minutes. If this screen did not start the add
+ * ([addedHere]), it says that another repository is added first.
  */
-private fun TransformingLazyColumnScope.adding(refresh: RefreshState) {
-    item { Progress(stringResource(R.string.add_repository_adding)) }
+private fun TransformingLazyColumnScope.adding(
+    addedHere: Boolean,
+    refresh: RefreshState,
+) {
+    item {
+        val label = if (addedHere) R.string.add_repository_adding else R.string.add_repository_adding_other
+        Progress(stringResource(label))
+    }
     if (refresh is RefreshState.Running) {
         item { CenteredText(waitingText(refresh), small = true) }
     }

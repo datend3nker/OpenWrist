@@ -27,6 +27,7 @@ import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
 import io.github.datend3nker.openwrist.OpenWristApplication
 import io.github.datend3nker.openwrist.presentation.theme.OpenWristTheme
+import org.fdroid.repo.Adding
 
 /** Entry point of the app on the watch. */
 class MainActivity : ComponentActivity() {
@@ -57,14 +58,19 @@ class MainActivity : ComponentActivity() {
     /**
      * A repository link opened while the app is in front. The activity is
      * single top, so the link comes here instead of to a second activity;
-     * before, it only brought the open app to the front. An add in progress
-     * is cancelled: the library keeps one, and the screen would show its
-     * preview instead of the new address.
+     * before, it only brought the open app to the front.
+     *
+     * The library keeps one add at a time. A preview or an error from before
+     * is dropped, as the screen would show it instead of the new address. A
+     * repository that is already being stored cannot be stopped: the library
+     * would only forget it, and report it as added later, over whatever the
+     * screen shows by then. It is left alone, and the add screen waits for it.
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         val link = linkOf(intent) ?: return
-        (application as OpenWristApplication).container.repoManager.abortAddingRepository()
+        val repoManager = (application as OpenWristApplication).container.repoManager
+        if (repoManager.addRepoState.value !is Adding) repoManager.abortAddingRepository()
         newRepositoryLink = link
     }
 

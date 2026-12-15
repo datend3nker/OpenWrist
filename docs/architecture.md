@@ -73,7 +73,10 @@ Repository links (`fdroidrepos://` and `fdroidrepo://`, as repositories
 publish them) open the same screen with the address filled in, so nothing
 has to be typed. The user still loads the preview and adds the repository.
 A link opened while OpenWrist is open does the same: the activity is single
-top and takes it in `onNewIntent`, and an add in progress is cancelled.
+top and takes it in `onNewIntent`. A preview from before is dropped. A
+repository that is already being stored is not: the F-Droid library cannot
+stop that, so the new screen waits until it is added and then shows the
+link's address.
 OpenWrist does not register `fdroid.link`, which belongs to the F-Droid
 project.
 
