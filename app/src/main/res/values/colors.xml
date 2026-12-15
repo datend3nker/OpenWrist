@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme colors. Release uses the blue of the icon, the debug source set
+     overrides every name with the orange palette. -->
+<resources>
+    <color name="theme_primary">#64B5F6</color>
+    <color name="theme_on_primary">#0D47A1</color>
+    <color name="theme_primary_container">#1976D2</color>
+    <color name="theme_on_primary_container">#FFFFFF</color>
+    <color name="theme_secondary_container">#0D47A1</color>
+    <color name="theme_on_secondary_container">#BBDEFB</color>
+</resources>

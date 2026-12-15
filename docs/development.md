@@ -109,10 +109,28 @@ exist; images are shared from `en-US`.
 - `images/icon.png` is a 512 × 512 rendering of the launcher icon
   (`app/src/main/res/drawable/ic_launcher_foreground.xml` on a round
   background). Render it again when the icon changes.
+- `branding/Icon.svg` is the editable source of the icon (Inkscape, layers
+  "Icon" and "Hintergrund (nur Vorschau)"). The launcher uses the vector
+  drawables in `app/src/main/res/drawable/`, which must be updated by hand
+  when the SVG changes. `branding/png/` holds renderings at 48, 96, 192 and
+  512 px: `icon-release-*` (blue `#1976D2`) and `icon-debug-*` (orange
+  `#F57C00`, debug builds). Render with
+  `rsvg-convert -w 192 -h 192 -o icon-release-192.png branding/Icon.svg`;
+  for debug, first replace `#1976d2` with `#f57c00` in a copy of the SVG.
+  No raster mipmaps are needed: `minSdk` is 30, adaptive icons only. The
+  same drawables draw the logo on the start screen (`AppListScreen`), and
+  the README shows `icon-release-192.png`.
+- `images/featureGraphic.png` (1024 × 500) is rendered from
+  `branding/featureGraphic.svg` (text in Noto Sans) with
+  `rsvg-convert -w 1024 -h 500`.
 - The screenshots are taken on the Wear OS emulator with
   `adb exec-out screencap -p > 1.png`. They are in `phoneScreenshots`
   because that is the folder phone clients show. Assumption: whether the
   repositories would also show a `wearScreenshots` folder was not checked.
+  The current ten show the release look (blue). They were taken from a
+  release build signed with the debug key, because a debug build is orange.
+  `branding/screenshots/` keeps a copy of the same images in the order of
+  `phoneScreenshots`. The app icon of Immich Wear did not load in them.
 - `changelogs/<versionCode>.txt` holds the release notes of one version,
   at most 500 bytes. Add one file per locale for every release, named after
   the `versionCode` in `app/build.gradle.kts`.

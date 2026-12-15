@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Orange theme colors of debug builds, see app/src/main/res/values/colors.xml. -->
+<resources>
+    <color name="theme_primary">#FFB74D</color>
+    <color name="theme_on_primary">#4E2600</color>
+    <color name="theme_primary_container">#F57C00</color>
+    <color name="theme_on_primary_container">#000000</color>
+    <color name="theme_secondary_container">#5A2E00</color>
+    <color name="theme_on_secondary_container">#FFE0B2</color>
+</resources>
