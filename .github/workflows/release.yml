@@ -103,4 +103,9 @@ jobs:
           mappingFile: app/build/outputs/mapping/release/mapping.txt
           whatsNewDirectory: ${{ runner.temp }}/whatsnew
           track: internal
-          status: completed
+          # A Play app without any committed release only accepts draft
+          # releases (assumption: this is why committing "completed" failed
+          # with "Internal error encountered" for v0.1.1). After the first
+          # release was rolled out by hand in the Play Console, this can go
+          # back to "completed".
+          status: draft
