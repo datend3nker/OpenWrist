@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.datend3nker.openwrist.repo.RefreshState
 import io.github.datend3nker.openwrist.repo.RepoRefresher
 import io.github.datend3nker.openwrist.repo.WatchApps
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -15,7 +14,7 @@ import org.fdroid.database.AppListItem
 class AppListViewModel(
     watchApps: WatchApps,
     private val refresher: RepoRefresher,
-    private val appScope: CoroutineScope,
+    private val startRefresh: () -> Unit,
 ) : ViewModel() {
     val apps: Flow<List<AppListItem>> = watchApps.appList()
     val refreshState: StateFlow<RefreshState> = refresher.state
@@ -26,8 +25,8 @@ class AppListViewModel(
         }
     }
 
-    /** Runs in [appScope], so it goes on when the user leaves the screen. */
+    /** Runs in the background, so it goes on when the user leaves the screen. */
     fun refresh() {
-        appScope.launch { refresher.refresh() }
+        startRefresh()
     }
 }

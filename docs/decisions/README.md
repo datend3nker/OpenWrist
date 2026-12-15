@@ -18,3 +18,4 @@ behind it is forgotten.
 | [0005](0005-license-gpl-3.0.md) | License under GPL-3.0-or-later | accepted |
 | [0006](0006-application-id.md) | Application ID io.github.datend3nker.openwrist | accepted |
 | [0007](0007-signing-key-and-stores.md) | One signing key for all stores | proposed |
+| [0008](0008-refresh-as-foreground-work.md) | Refresh repositories as foreground work | proposed |
