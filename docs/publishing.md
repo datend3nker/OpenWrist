@@ -3,6 +3,8 @@
 Steps and drafts for releasing OpenWrist. The order matters: the signing key
 comes first, see [ADR 0007](decisions/0007-signing-key-and-stores.md).
 Submissions to the stores are made by a human, this page only prepares them.
+The one exception is the Google Play internal testing track, which a pushed
+tag fills automatically, see [Google Play](#5-google-play).
 
 Anything marked *assumption* was not verified against the store.
 
@@ -15,7 +17,9 @@ Anything marked *assumption* was not verified against the store.
 3. Check that `versionCode` and `versionName` in `app/build.gradle.kts` match
    `fastlane/metadata/android/*/changelogs/<versionCode>.txt`.
 4. Run `./gradlew ktlintCheck detekt test`.
-5. Tag the commit (`git tag -s v0.1.0`) and push the tag.
+5. Tag the commit (`git tag -s v0.1.0`) and push the tag. This uploads the
+   release to Google Play internal testing, see
+   [Google Play](#5-google-play).
 6. Build the signed APK with `./gradlew assembleRelease` and check it with
    `apksigner verify --print-certs`. Note the SHA-256 of the certificate: the
    stores need it.
@@ -160,3 +164,26 @@ Prepare:
 
 If Play rejects the app, the other stores are not affected, since all use the
 same key.
+
+### Automatic upload
+
+Pushing a `v*` tag runs [`release.yml`](../.github/workflows/release.yml)
+([ADR 0009](decisions/0009-automatic-google-play-upload.md)). It checks the
+tag against `versionName`, builds the bundle signed with the upload key and
+uploads it with the changelogs to the **internal testing** track. Promote it
+to production by hand in the Play Console.
+
+The workflow needs these repository secrets (*Settings, Secrets and
+variables, Actions*):
+
+| Secret | Content |
+|---|---|
+| `OPENWRIST_UPLOAD_KEYSTORE_BASE64` | Upload keystore, `base64 -w0 upload.jks` |
+| `OPENWRIST_UPLOAD_KEYSTORE_PASSWORD` | Password of the keystore |
+| `OPENWRIST_UPLOAD_KEY_ALIAS` | Alias of the upload key |
+| `OPENWRIST_UPLOAD_KEY_PASSWORD` | Password of the upload key |
+| `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | JSON key of a Google Cloud service account |
+
+The service account needs access to the app in the Play Console (*Users and
+permissions*, invite its e-mail address, allow releasing to testing tracks).
+Play changelogs may be at most 500 characters per language.
