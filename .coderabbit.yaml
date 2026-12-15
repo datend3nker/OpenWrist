@@ -1,0 +1,166 @@
+# yaml-language-server: $schema=https://www.coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit review settings for OpenWrist.
+# CodeRabbit reviews automatically; a human-written review follows it.
+# Everything enabled here is part of the free plan for open-source projects.
+language: en-US
+early_access: true
+
+reviews:
+  # Keep the bot's feedback light so it does not bury the human review.
+  profile: chill
+  # The human review decides. The bot never blocks a merge on its own.
+  request_changes_workflow: false
+  high_level_summary: true
+  sequence_diagrams: true
+  estimate_code_review_effort: true
+  assess_linked_issues: true
+  related_issues: true
+  related_prs: true
+  suggested_labels: true
+  suggested_reviewers: true
+  enable_prompt_for_ai_agents: true
+  slop_detection:
+    enabled: true
+  path_filters:
+    - "!**/build/**"
+    - "!.gradle/**"
+    - "!gradle/wrapper/**"
+    - "!fastlane/metadata/**"
+  path_instructions:
+    - path: "{repo,install}/**"
+      instructions: |
+        Only the `app` module may depend on Compose, Wear OS UI or other
+        Android UI libraries. Repository, index and install logic stay free
+        of UI.
+        Never install an app without verifying its signature and checksum
+        first.
+    - path: "**/src/**/*.kt"
+      instructions: |
+        Readability beats brevity and cleverness: flag code a human would
+        struggle to follow.
+    - path: "app/**"
+      instructions: |
+        Every user-visible string is an Android string resource
+        (`strings.xml`), never hard-coded. Do not present OpenWrist as
+        official or as part of F-Droid: no F-Droid logo or branding, and
+        wording such as "unofficial client" where users see it.
+    - path: "{repo,install}/**/*.kt"
+      instructions: |
+        Only `app` produces user-visible text. Other modules return typed
+        errors and sealed classes.
+    - path: "{**/*.gradle.kts,gradle/libs.versions.toml}"
+      instructions: |
+        OpenWrist is GPL-3.0-or-later. New dependencies must have a
+        GPL-3.0-compatible license.
+    - path: "docs/**"
+      instructions: |
+        Docs must match the code in the same change. An architecture change
+        needs an update to `docs/architecture.md`; a larger decision needs an
+        ADR in `docs/decisions/`.
+  finishing_touches:
+    docstrings:
+      enabled: true
+    unit_tests:
+      enabled: true
+    simplify:
+      enabled: true
+    autofix:
+      enabled: true
+    fix_ci:
+      enabled: true
+    resolve_merge_conflict:
+      enabled: true
+  pre_merge_checks:
+    docstrings:
+      mode: warning
+    title:
+      mode: warning
+      requirements: |
+        Conventional commit style: `type(scope): summary`, for example
+        `fix(repo): keep F-Droid classes that index diffs read by reflection`.
+    description:
+      mode: warning
+    issue_assessment:
+      mode: warning
+    custom_checks:
+      - name: Strings are resources
+        mode: warning
+        instructions: |
+          Fail if the change adds a user-visible string in `app` that is
+          hard-coded in Kotlin instead of an Android string resource. Pass
+          if no user-visible string is added.
+      - name: Modules stay free of UI
+        mode: warning
+        instructions: |
+          Fail if `repo` or `install` adds a dependency on Compose, Wear OS
+          UI or another Android UI library, or produces user-visible text.
+          Pass otherwise.
+      - name: Installs are verified
+        mode: warning
+        instructions: |
+          Fail if the change installs an app without first verifying its
+          signature and checksum. Pass if the change does not touch the
+          install path.
+      - name: Docs updated with code
+        mode: warning
+        instructions: |
+          Fail if the change alters the architecture or a documented
+          behavior but does not update `docs/architecture.md` or the
+          matching documentation. Pass for changes that need no doc update.
+  tools:
+    detekt:
+      enabled: true
+    osvScanner:
+      enabled: true
+    trivy:
+      enabled: true
+    semgrep:
+      enabled: true
+    opengrep:
+      enabled: true
+    ast-grep:
+      enabled: true
+    gitleaks:
+      enabled: true
+    trufflehog:
+      enabled: true
+    zizmor:
+      enabled: true
+    actionlint:
+      enabled: true
+    checkov:
+      enabled: true
+    shellcheck:
+      enabled: true
+    markdownlint:
+      enabled: true
+    yamllint:
+      enabled: true
+    languagetool:
+      enabled: true
+    github-checks:
+      enabled: true
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  web_search:
+    enabled: true
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+      - "CONTRIBUTING.md"
+      - "docs/architecture.md"
+  learnings:
+    scope: auto
+  issues:
+    scope: auto
+  pull_requests:
+    scope: auto
+
+issue_enrichment:
+  planning:
+    enabled: true
