@@ -23,7 +23,7 @@ and between Wear OS versions. Two Galaxy watches are checked below; for work
 on installation, test on a real watch.
 
 The first start downloads the whole f-droid.org index (about 63 MB). On the
-`WearOS-GMS` emulator image (API 37, x86_64) download and import took about
+`WearOS-GMS` emulator image (API 37.1, x86_64) download and import took about
 two minutes (2026-10-14). Later refreshes only download changes.
 
 On a Galaxy Watch 7 (SM-L310, Wear OS 6, API 36) with a release build, the
