@@ -15,6 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,9 +106,15 @@ sealed interface Screen {
 
     data object Repositories : Screen
 
-    /** [address] is filled in when the screen was opened from a repository link. */
+    /**
+     * [address] is filled in when the screen was opened from a repository
+     * link, and [linkNumber] tells such links apart. Without it, a link
+     * opened a second time would be the screen that is already open, with
+     * whatever the user typed over the address, instead of a new one.
+     */
     data class AddRepository(
         val address: String = "",
+        val linkNumber: Int = 0,
     ) : Screen
 
     data class RepositoryDetails(
@@ -143,10 +150,12 @@ fun WearApp(
                 }
             mutableStateListOf<Screen>().apply { addAll(start) }
         }
+    var linksOpened by remember { mutableIntStateOf(0) }
     LaunchedEffect(newRepositoryLink) {
         val link = newRepositoryLink ?: return@LaunchedEffect
+        linksOpened++
         backStack.clear()
-        backStack.addAll(addingFromLink(link))
+        backStack.addAll(addingFromLink(link, linkNumber = linksOpened))
         onNewRepositoryLinkShown()
     }
     OpenWristTheme {
@@ -191,4 +200,7 @@ fun WearApp(
 }
 
 /** The screens a repository link opens: adding it, above the repositories and the app list. */
-private fun addingFromLink(link: String) = listOf(Screen.AppList, Screen.Repositories, Screen.AddRepository(link))
+private fun addingFromLink(
+    link: String,
+    linkNumber: Int = 0,
+) = listOf(Screen.AppList, Screen.Repositories, Screen.AddRepository(link, linkNumber))
