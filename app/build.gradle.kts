@@ -21,8 +21,8 @@ android {
         targetSdk = 37
         // The F-Droid and IzzyOnDroid versionCode. Raise it by 2 per release:
         // Google Play gets the same version one lower, see below.
-        versionCode = 3
-        versionName = "0.1.1"
+        versionCode = 5
+        versionName = "0.1.2"
     }
 
     // A Google Play build is one versionCode behind the F-Droid build of the
