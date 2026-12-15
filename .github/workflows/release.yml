@@ -1,4 +1,4 @@
-# Uploads every release to the internal testing track of Google Play.
+# Uploads every release to the Wear OS internal testing track of Google Play.
 # Runs when a version tag (v0.2.0) is pushed, see docs/publishing.md.
 # Promoting a release to production stays a manual step in the Play Console,
 # see ADR 0009.
@@ -102,10 +102,8 @@ jobs:
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
           mappingFile: app/build/outputs/mapping/release/mapping.txt
           whatsNewDirectory: ${{ runner.temp }}/whatsnew
-          track: internal
-          # A Play app without any committed release only accepts draft
-          # releases (assumption: this is why committing "completed" failed
-          # with "Internal error encountered" for v0.1.1). After the first
-          # release was rolled out by hand in the Play Console, this can go
-          # back to "completed".
-          status: draft
+          # Play accepts Wear OS bundles only on a Wear OS track, not on the
+          # phone track (created in the Play Console under Advanced settings,
+          # Form factors).
+          track: wear:internal
+          status: completed
