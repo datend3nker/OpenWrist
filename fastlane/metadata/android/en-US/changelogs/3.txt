@@ -1,0 +1,5 @@
+Test release.
+- New launcher icon and colors
+- Repository refreshes keep running when you leave the app
+- Smaller app thanks to code shrinking
+- The loading spinner stops when the app is in the background

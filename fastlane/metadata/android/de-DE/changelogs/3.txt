@@ -1,0 +1,5 @@
+Testversion.
+- Neues App-Symbol und neue Farben
+- Repository-Aktualisierungen laufen weiter, wenn du die App verlässt
+- Kleinere App dank Code-Verkleinerung
+- Die Ladeanzeige stoppt, wenn die App im Hintergrund ist

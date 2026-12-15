@@ -19,8 +19,17 @@ android {
         applicationId = "io.github.datend3nker.openwrist"
         minSdk = 30
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // The F-Droid and IzzyOnDroid versionCode. Raise it by 2 per release:
+        // Google Play gets the same version one lower, see below.
+        versionCode = 3
+        versionName = "0.1.1"
+    }
+
+    // A Google Play build is one versionCode behind the F-Droid build of the
+    // same version, so OpenWrist can update a Play install from an F-Droid
+    // repository. See ADR 0010.
+    if (providers.gradleProperty("openwrist.googlePlay").isPresent) {
+        defaultConfig.versionCode = checkNotNull(defaultConfig.versionCode) - 1
     }
 
     // The release key and its passwords come from environment variables, so

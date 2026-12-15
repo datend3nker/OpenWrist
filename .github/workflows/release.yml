@@ -65,7 +65,9 @@ jobs:
           OPENWRIST_KEYSTORE_PASSWORD: ${{ secrets.OPENWRIST_UPLOAD_KEYSTORE_PASSWORD }}
           OPENWRIST_KEY_ALIAS: ${{ secrets.OPENWRIST_UPLOAD_KEY_ALIAS }}
           OPENWRIST_KEY_PASSWORD: ${{ secrets.OPENWRIST_UPLOAD_KEY_PASSWORD }}
-        run: ./gradlew ktlintCheck detekt test bundleRelease
+        # -Popenwrist.googlePlay lowers the versionCode by one, so the
+        # F-Droid build of the same version can update it (ADR 0010).
+        run: ./gradlew -Popenwrist.googlePlay ktlintCheck detekt test bundleRelease
 
       # Gradle builds an unsigned bundle without complaint, Play would then
       # refuse it with a less clear message. A signed bundle carries a
