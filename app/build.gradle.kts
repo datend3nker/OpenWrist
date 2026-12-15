@@ -6,7 +6,11 @@ plugins {
 android {
     namespace = "io.github.datend3nker.openwrist"
     compileSdk {
-        version = release(37)
+        // Compose BOM 2026.12.00 needs API 37.1 to compile against.
+        version =
+            release(37) {
+                minorApiLevel = 1
+            }
     }
 
     defaultConfig {
