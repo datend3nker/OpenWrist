@@ -99,10 +99,12 @@ only be disabled.
    with the signed index. Any mismatch stops the installation.
 4. `ApkInstaller` hands the APK to `PackageInstaller`. Android shows its own
    confirmation; nothing is installed without the user agreeing. Since
-   Android 12 the session asks for no confirmation, and Android skips it only
-   for an update of an app OpenWrist installed, where the user already tapped
-   Update (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`). A first install, or an app
-   another store or ADB installed, still shows it.
+   Android 12 the session asks for no confirmation, and Android can skip it
+   only for an update of an app OpenWrist installed, where the user already
+   tapped Update (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`). Even then it shows
+   it if the new version targets too old an Android version: below API 34 on
+   Android 16, and the requirement rises with each Android version. A first
+   install, or an app another store or ADB installed, always shows it.
 
 If another app store installed the app (Android records the installer),
 the details screen asks before updating it, because the update takes the
