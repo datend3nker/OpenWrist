@@ -20,3 +20,4 @@ behind it is forgotten.
 | [0007](0007-signing-key-and-stores.md) | One signing key for all stores | proposed |
 | [0008](0008-refresh-as-foreground-work.md) | Refresh repositories as foreground work | proposed |
 | [0009](0009-automatic-google-play-upload.md) | Upload releases to Google Play automatically | proposed |
+| [0010](0010-play-one-version-code-behind.md) | Google Play builds are one versionCode behind F-Droid | proposed |

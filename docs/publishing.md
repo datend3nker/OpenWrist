@@ -14,8 +14,12 @@ Anything marked *assumption* was not verified against the store.
    [development.md](development.md#release-builds). For Play also create a
    separate upload key.
 2. Make the repository public, see E7.5 in the [roadmap](roadmap.md).
-3. Check that `versionCode` and `versionName` in `app/build.gradle.kts` match
-   `fastlane/metadata/android/*/changelogs/<versionCode>.txt`.
+3. Raise `versionCode` in `app/build.gradle.kts` by 2 and set `versionName`.
+   The file holds the F-Droid versionCode (odd), Google Play gets the same
+   version one lower (even), see
+   [ADR 0010](decisions/0010-play-one-version-code-behind.md). Write
+   `fastlane/metadata/android/*/changelogs/<versionCode>.txt` for the
+   versionCode in the file; Play uses the same text.
 4. Run `./gradlew ktlintCheck detekt test`.
 5. Tag the commit (`git tag -s v0.1.0`) and push the tag. This uploads the
    release to Google Play internal testing, see
@@ -169,9 +173,9 @@ same key.
 
 Pushing a `v*` tag runs [`release.yml`](../.github/workflows/release.yml)
 ([ADR 0009](decisions/0009-automatic-google-play-upload.md)). It checks the
-tag against `versionName`, builds the bundle signed with the upload key and
-uploads it with the changelogs to the **internal testing** track. Promote it
-to production by hand in the Play Console.
+tag against `versionName`, builds the bundle with `versionCode − 1` signed
+with the upload key and uploads it with the changelogs to the **internal
+testing** track. Promote it to production by hand in the Play Console.
 
 The workflow needs these repository secrets (*Settings, Secrets and
 variables, Actions*):
