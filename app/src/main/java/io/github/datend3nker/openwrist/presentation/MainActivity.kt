@@ -68,6 +68,9 @@ class MainActivity : ComponentActivity() {
      */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // getIntent() would keep returning the intent the activity started with.
+        // onCreate reads it again when Android creates the activity anew.
+        setIntent(intent)
         val link = linkOf(intent) ?: return
         val repoManager = (application as OpenWristApplication).container.repoManager
         if (repoManager.addRepoState.value !is Adding) repoManager.abortAddingRepository()
