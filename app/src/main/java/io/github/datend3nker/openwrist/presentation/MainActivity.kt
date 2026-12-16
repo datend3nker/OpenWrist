@@ -13,15 +13,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
+import io.github.datend3nker.openwrist.OpenWristApplication
 import io.github.datend3nker.openwrist.presentation.theme.OpenWristTheme
+import org.fdroid.repo.Adding
 
 /** Entry point of the app on the watch. */
 class MainActivity : ComponentActivity() {
@@ -30,17 +37,49 @@ class MainActivity : ComponentActivity() {
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
+    /** A repository link that came while the app was open, until [WearApp] has shown it. */
+    private var newRepositoryLink by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         val openUpdates = intent.getBooleanExtra(EXTRA_OPEN_UPDATES, false)
-        // A repository link such as fdroidrepos://example.org/repo?fingerprint=…
-        val repositoryLink = intent.takeIf { it.action == Intent.ACTION_VIEW }?.dataString
+        val repositoryLink = linkOf(intent)
         setContent {
-            WearApp(openUpdates, repositoryLink)
+            WearApp(
+                openUpdates = openUpdates,
+                repositoryLink = repositoryLink,
+                newRepositoryLink = newRepositoryLink,
+                onNewRepositoryLinkShown = { newRepositoryLink = null },
+            )
         }
         if (savedInstanceState == null) askForNotifications()
     }
+
+    /**
+     * A repository link opened while the app is in front. The activity is
+     * single top, so the link comes here instead of to a second activity;
+     * before, it only brought the open app to the front.
+     *
+     * The library keeps one add at a time. A preview or an error from before
+     * is dropped, as the screen would show it instead of the new address. A
+     * repository that is already being stored cannot be stopped: the library
+     * would only forget it, and report it as added later, over whatever the
+     * screen shows by then. It is left alone, and the add screen waits for it.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // getIntent() would keep returning the intent the activity started with.
+        // onCreate reads it again when Android creates the activity anew.
+        setIntent(intent)
+        val link = linkOf(intent) ?: return
+        val repoManager = (application as OpenWristApplication).container.repoManager
+        if (repoManager.addRepoState.value !is Adding) repoManager.abortAddingRepository()
+        newRepositoryLink = link
+    }
+
+    /** A repository link such as fdroidrepos://example.org/repo?fingerprint=…, or null. */
+    private fun linkOf(intent: Intent): String? = intent.takeIf { it.action == Intent.ACTION_VIEW }?.dataString
 
     /** Since Android 13 the update notification needs the user's permission. */
     private fun askForNotifications() {
@@ -67,9 +106,15 @@ sealed interface Screen {
 
     data object Repositories : Screen
 
-    /** [address] is filled in when the screen was opened from a repository link. */
+    /**
+     * [address] is filled in when the screen was opened from a repository
+     * link, and [linkNumber] tells such links apart. Without it, a link
+     * opened a second time would be the screen that is already open, with
+     * whatever the user typed over the address, instead of a new one.
+     */
     data class AddRepository(
         val address: String = "",
+        val linkNumber: Int = 0,
     ) : Screen
 
     data class RepositoryDetails(
@@ -84,24 +129,35 @@ sealed interface Screen {
 /**
  * Root composable. Swiping right goes back to the previous screen. With
  * [openUpdates] it starts on the Updates screen, with [repositoryLink] on
- * the screen that adds that repository; both above the app list.
+ * the screen that adds that repository; both above the app list. A
+ * [newRepositoryLink] that comes later opens that screen the same way, and
+ * [onNewRepositoryLinkShown] says it was shown.
  */
 @Composable
 fun WearApp(
     openUpdates: Boolean = false,
     repositoryLink: String? = null,
+    newRepositoryLink: String? = null,
+    onNewRepositoryLinkShown: () -> Unit = {},
 ) {
     val backStack =
         remember {
             val start =
                 when {
-                    repositoryLink != null ->
-                        listOf(Screen.AppList, Screen.Repositories, Screen.AddRepository(repositoryLink))
+                    repositoryLink != null -> addingFromLink(repositoryLink)
                     openUpdates -> listOf(Screen.AppList, Screen.Updates)
                     else -> listOf(Screen.AppList)
                 }
             mutableStateListOf<Screen>().apply { addAll(start) }
         }
+    var linksOpened by remember { mutableIntStateOf(0) }
+    LaunchedEffect(newRepositoryLink) {
+        val link = newRepositoryLink ?: return@LaunchedEffect
+        linksOpened++
+        backStack.clear()
+        backStack.addAll(addingFromLink(link, linkNumber = linksOpened))
+        onNewRepositoryLinkShown()
+    }
     OpenWristTheme {
         AppScaffold {
             NavDisplay(
@@ -142,3 +198,9 @@ fun WearApp(
         }
     }
 }
+
+/** The screens a repository link opens: adding it, above the repositories and the app list. */
+private fun addingFromLink(
+    link: String,
+    linkNumber: Int = 0,
+) = listOf(Screen.AppList, Screen.Repositories, Screen.AddRepository(link, linkNumber))

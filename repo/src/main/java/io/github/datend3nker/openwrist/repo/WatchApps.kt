@@ -4,10 +4,16 @@ import android.content.pm.PackageManager
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.asFlow
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import org.fdroid.database.App
 import org.fdroid.database.AppListItem
 import org.fdroid.database.AppListSortOrder
 import org.fdroid.database.AppVersion
@@ -60,17 +66,41 @@ class WatchApps(
 
     /**
      * Watch apps matching [searchQuery] in name, summary, description, author
-     * or package name, using the database's full text search.
+     * or package name, using the database's full text search. Most recently
+     * updated first.
      */
     fun search(searchQuery: String): Flow<List<AppListItem>> = query(searchQuery)
 
+    /**
+     * Asks every enabled repository on its own and merges the answers with
+     * [oneWatchAppEach]. The library's own list holds each app only once,
+     * from its preferred repository, which may have no watch build of it.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun query(searchQuery: String?): Flow<List<AppListItem>> =
         db
-            .getAppDao()
-            .getAppListItems(packageManager, searchQuery, AppListSortOrder.LAST_UPDATED)
+            .getRepositoryDao()
+            .getLiveRepositories()
             .asFlow()
-            .map { items -> items.filter { it.isCompatible } }
-            .flowOn(Dispatchers.Default)
+            .map { repositories ->
+                repositories.filter { it.enabled }.sortedByDescending { it.weight }.map { it.repoId }
+            }.distinctUntilChanged()
+            .flatMapLatest { repoIds ->
+                if (repoIds.isEmpty()) {
+                    flowOf(emptyList())
+                } else {
+                    combine(repoIds.map { appsOf(it, searchQuery) }) { lists -> oneWatchAppEach(lists.asList()) }
+                }
+            }.flowOn(Dispatchers.Default)
+
+    private fun appsOf(
+        repoId: Long,
+        searchQuery: String?,
+    ): Flow<List<AppListItem>> =
+        db
+            .getAppDao()
+            .getAppListItems(packageManager, repoId, searchQuery, AppListSortOrder.LAST_UPDATED)
+            .asFlow()
 
     /**
      * Installed apps for which a newer watch build exists. Only versions
@@ -87,9 +117,10 @@ class WatchApps(
         withContext(Dispatchers.IO) {
             val appDao = db.getAppDao()
             val app =
-                appDao.getRepositoryIdsForApp(packageName).firstNotNullOfOrNull { repoId ->
-                    appDao.getApp(repoId, packageName)
-                } ?: return@withContext null
+                appDao
+                    .getRepositoryIdsForApp(packageName)
+                    .mapNotNull { repoId -> appDao.getApp(repoId, packageName) }
+                    .let(::listedEntry) ?: return@withContext null
             val suggestedVersion = suggestedVersion(packageName, app.metadata.preferredSigner)
             AppDetails(
                 packageName = packageName,
@@ -123,6 +154,18 @@ class WatchApps(
         updateChecker.getSuggestedVersion(packageName, preferredSigner)
             ?: updateChecker.getSuggestedVersion(packageName, preferredSigner = null)
 
+    /**
+     * The same entry the app list shows: from a repository with a watch build
+     * of the app, the one with the highest weight. Its texts describe the
+     * watch build, not the phone app of another repository.
+     */
+    private fun listedEntry(entries: List<App>): App? {
+        val weights = db.getRepositoryDao().getRepositories().associate { it.repoId to it.weight }
+        return entries.maxWithOrNull(
+            compareBy<App> { it.metadata.isCompatible }.thenBy { weights[it.repoId] ?: Int.MIN_VALUE },
+        )
+    }
+
     private fun installedVersionName(packageName: String): String? =
         try {
             packageManager.getPackageInfo(packageName, 0).versionName
@@ -130,3 +173,24 @@ class WatchApps(
             null
         }
 }
+
+/**
+ * One item per app that has a watch build: the item from the first list,
+ * that is the repository with the highest weight, among those whose
+ * versions include one. Most recently updated first.
+ *
+ * Phone and watch builds may share an application ID and live in different
+ * repositories, the phone app on f-droid.org and the watch build in the
+ * developer's own repository. f-droid.org has the higher weight, and its
+ * item only counts phone builds, so taking each app from one preferred
+ * repository would hide the watch build.
+ *
+ * [listsByWeight] holds the items of each enabled repository, highest
+ * weight first.
+ */
+internal fun oneWatchAppEach(listsByWeight: List<List<AppListItem>>): List<AppListItem> =
+    listsByWeight
+        .flatten()
+        .filter { it.isCompatible }
+        .distinctBy { it.packageName }
+        .sortedByDescending { it.lastUpdated }

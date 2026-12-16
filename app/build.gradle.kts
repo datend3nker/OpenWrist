@@ -84,6 +84,7 @@ dependencies {
     implementation(libs.navigation3.ui)
     implementation(libs.wear.compose.navigation3)
     implementation(libs.work.runtime)
+    implementation(libs.room.runtime)
     implementation(platform(libs.compose.bom))
     implementation(libs.activity.compose)
     implementation(libs.core.splashscreen)

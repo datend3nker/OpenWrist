@@ -19,11 +19,11 @@ Gradle has to find the Android SDK. Android Studio writes its path to
 ## Wear OS devices
 
 Install and update behavior can differ between the emulator and real watches
-and between Wear OS versions. *Not verified yet.* For work on installation,
-test on a real watch.
+and between Wear OS versions. Two Galaxy watches are checked below; for work
+on installation, test on a real watch.
 
 The first start downloads the whole f-droid.org index (about 63 MB). On the
-`WearOS-GMS` emulator image (API 37, x86_64) download and import took about
+`WearOS-GMS` emulator image (API 37.1, x86_64) download and import took about
 two minutes (2026-10-14). Later refreshes only download changes.
 
 On a Galaxy Watch 7 (SM-L310, Wear OS 6, API 36) with a release build, the
@@ -32,6 +32,25 @@ CPU cores and up to 145 MB memory (RSS). Afterwards the app used no CPU while
 idle. Installing Immich Wear took 2 seconds from tapping "Install" to the
 system confirmation and 2 seconds after confirming (2026-11-07). The watch
 was charging, so battery use was not measured.
+
+On a Galaxy Watch 8 (SM-L330, Android 17, API 37, One UI 9), on the charger
+over Wi-Fi, with release builds (2026-12-13):
+
+- The first download and import took 59 to 71 seconds in four runs, with up
+  to 79 to 88 MB memory (PSS; 159 to 170 MB RSS). The database then holds
+  175 MB. A debug build took about 4.5 minutes for the same import.
+- The watch counts as a device with little memory (`ro.config.low_ram`), so
+  Room leaves write-ahead logging off unless the app switches it on (see
+  [architecture.md](architecture.md)). With it, a repository's preview
+  loaded during the import came after 6 to 10 seconds; without it, after 25
+  to 34 seconds, once the import had finished. The import took as long
+  either way.
+- "Allow installing apps" opens the watch's own setting (Samsung's settings
+  app handles the intent), and switching it on there works without ADB.
+- Installing OpenWatch's watch app from a repository and updating it from
+  0.8.0 to 0.8.1 worked, both with the system confirmation. Updating
+  GlucoWatch from build 21 to 22, an app OpenWrist had installed, took about
+  8 seconds and needed no confirmation.
 
 On the same emulator, installing Catima's watch build (versionCode 201) and
 updating from build 200 to 201 worked, including the system confirmation

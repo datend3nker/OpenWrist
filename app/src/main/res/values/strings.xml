@@ -71,6 +71,12 @@
     <string name="add_repository_compare">Before adding, compare the fingerprint with the one the repository publishes.</string>
     <string name="add_repository_add">Add</string>
     <string name="add_repository_adding">Adding…</string>
+    <!-- On the screen for a new repository, while one from before is still being added. -->
+    <string name="add_repository_adding_other">Adding another repository…</string>
+    <!-- Below "Adding…" while another repository is updated. %1$s is its host, for example f-droid.org. -->
+    <string name="add_repository_waiting">Waiting for the update of %1$s. This can take a while.</string>
+    <!-- The same, before the update has started on a repository. -->
+    <string name="add_repository_waiting_any">Waiting for the repository update. This can take a while.</string>
     <string name="add_repository_exists">This repository is already added.</string>
     <string name="cancel">Cancel</string>
     <string name="add_repository_error_disallowed">This watch does not allow installing from unknown sources.</string>

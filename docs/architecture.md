@@ -36,6 +36,9 @@ All modules live in one Gradle project.
 1. `AppContainer` (in `app`) creates the F-Droid database. On first start,
    `DefaultRepositories` adds f-droid.org (enabled) and its archive
    (disabled), each with the certificate the index must be signed with.
+   The database uses write-ahead logging, which Room leaves off on devices
+   with little memory such as watches: storing an index writes in one long
+   transaction, and without it every read waits until that is done.
 2. `RepoRefresher` runs the F-Droid library's `RepoUpdater` for every enabled
    repository. It downloads the index, checks its signature and stores it.
    This happens on start when an index is missing or older than a day, and
@@ -69,6 +72,11 @@ preview asks the user to compare the fingerprint.
 Repository links (`fdroidrepos://` and `fdroidrepo://`, as repositories
 publish them) open the same screen with the address filled in, so nothing
 has to be typed. The user still loads the preview and adds the repository.
+A link opened while OpenWrist is open does the same: the activity is single
+top and takes it in `onNewIntent`. A preview from before is dropped. A
+repository that is already being stored is not: the F-Droid library cannot
+stop that, so the new screen waits until it is added and then shows the
+link's address.
 OpenWrist does not register `fdroid.link`, which belongs to the F-Droid
 project.
 
@@ -90,7 +98,13 @@ only be disabled.
    hash, package name, version code and signing certificates, all compared
    with the signed index. Any mismatch stops the installation.
 4. `ApkInstaller` hands the APK to `PackageInstaller`. Android shows its own
-   confirmation; nothing is installed without the user agreeing.
+   confirmation; nothing is installed without the user agreeing. Since
+   Android 12 the session asks for no confirmation, and Android can skip it
+   only for an update of an app OpenWrist installed, where the user already
+   tapped Update (`UPDATE_PACKAGES_WITHOUT_USER_ACTION`). Even then it shows
+   it if the new version targets too old an Android version: below API 34 on
+   Android 16, and the requirement rises with each Android version. A first
+   install, or an app another store or ADB installed, always shows it.
 
 If another app store installed the app (Android records the installer),
 the details screen asks before updating it, because the update takes the
@@ -132,8 +146,8 @@ no companion app on the phone and no Google Play services.
 
 - Installs go through `PackageInstaller` sessions with
   `REQUEST_INSTALL_PACKAGES` and show the system confirmation dialog. This
-  works on the Wear OS emulator (API 37). How it behaves on real watches is
-  not verified yet (E1).
+  works on the Wear OS emulator (API 37) and on a Galaxy Watch 7 and 8 (see
+  [development.md](development.md)); other watches are not verified yet (E1).
 - `ApkVerifier` reads signing certificates with
   `getPackageArchiveInfo(GET_SIGNING_CERTIFICATES)`. Tested on API 37 only;
   that it works the same on API 30 to 32 is an assumption.
