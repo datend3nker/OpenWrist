@@ -175,8 +175,8 @@ Pushing a `v*` tag runs [`release.yml`](../.github/workflows/release.yml)
 ([ADR 0009](decisions/0009-automatic-google-play-upload.md)). It checks the
 tag against `versionName`, builds the bundle with `versionCode − 1` signed
 with the upload key and uploads it with the changelogs to the **Wear OS
-internal testing** track (`wear:internal`). Play refuses Wear OS bundles on
-the phone tracks, so the Wear OS track must exist first (Play Console,
+internal testing** track (`wear:qa` in the Play API). Play refuses Wear OS
+bundles on the phone tracks, so the Wear OS track must exist first (Play Console,
 *Advanced settings, Form factors*). Promote it to production by hand in the
 Play Console.
 
