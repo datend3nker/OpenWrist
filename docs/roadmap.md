@@ -76,13 +76,13 @@ other watches may need ADB.
 
 **Tickets:**
 
-- [ ] **E1.1** Install the proof of concept on a real watch via ADB · `research`
+- [x] **E1.1** Install the proof of concept on a real watch via ADB · `research`
   - The app starts and loads the index on the watch.
-- [ ] **E1.2** Test the "Install unknown apps" permission flow on real watches · `research` `install`
+- [x] **E1.2** Test the "Install unknown apps" permission flow on real watches · `research` `install`
   - It is clear whether users can grant the permission on the watch or need ADB.
-- [ ] **E1.3** Install and update an app end to end on a real watch · `research` `install`
+- [x] **E1.3** Install and update an app end to end on a real watch · `research` `install`
   - One install and one update succeed, including the system confirmation.
-- [ ] **E1.4** Document results per watch and Wear OS version · `docs`
+- [x] **E1.4** Document results per watch and Wear OS version · `docs`
 
 ### E2: Index size and speed
 
@@ -125,7 +125,7 @@ or moves into this repository with the F-Droid libraries as dependencies.
     vendored, and what that means for updates.
 - [x] **E3.2** Decide where the code lives · `research` `docs`
   - ADR 0003 is accepted or superseded.
-- [ ] **E3.3** Confirm or revise Kotlin and Compose for Wear OS · `research` `docs`
+- [x] **E3.3** Confirm or revise Kotlin and Compose for Wear OS · `research` `docs`
   - ADR 0002 is accepted or superseded.
 
 ### E4: Set up the build foundation

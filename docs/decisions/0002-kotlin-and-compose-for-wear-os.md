@@ -1,7 +1,7 @@
 # 0002: Kotlin and Compose for Wear OS
 
-- **Status:** proposed (the proof of concept already uses it)
-- **Date:** 2026-10-09
+- **Status:** accepted
+- **Date:** 2026-10-09, accepted 2026-12-16
 
 ## Context
 
