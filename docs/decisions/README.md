@@ -12,7 +12,7 @@ behind it is forgotten.
 | No. | Title | Status |
 |---|---|---|
 | [0001](0001-record-decisions.md) | Record decisions as ADRs | accepted |
-| [0002](0002-kotlin-and-compose-for-wear-os.md) | Kotlin and Compose for Wear OS | proposed |
+| [0002](0002-kotlin-and-compose-for-wear-os.md) | Kotlin and Compose for Wear OS | accepted |
 | [0003](0003-build-on-fdroid-libraries.md) | Build on the F-Droid libraries | accepted |
 | [0004](0004-translations-with-android-resources.md) | Translations with Android string resources | proposed |
 | [0005](0005-license-gpl-3.0.md) | License under GPL-3.0-or-later | accepted |
