@@ -104,6 +104,7 @@ jobs:
           whatsNewDirectory: ${{ runner.temp }}/whatsnew
           # Play accepts Wear OS bundles only on a Wear OS track, not on the
           # phone track (created in the Play Console under Advanced settings,
-          # Form factors).
-          track: wear:internal
+          # Form factors). The API names it "wear:" plus the name of the
+          # internal track, which is "qa".
+          track: wear:qa
           status: completed

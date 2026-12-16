@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Parcelable
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,10 +17,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation3.runtime.entryProvider
@@ -28,6 +31,7 @@ import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.navigation3.rememberSwipeDismissableSceneStrategy
 import io.github.datend3nker.openwrist.OpenWristApplication
 import io.github.datend3nker.openwrist.presentation.theme.OpenWristTheme
+import kotlinx.parcelize.Parcelize
 import org.fdroid.repo.Adding
 
 /** Entry point of the app on the watch. */
@@ -70,7 +74,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // getIntent() would keep returning the intent the activity started with.
-        // onCreate reads it again when Android creates the activity anew.
         setIntent(intent)
         val link = linkOf(intent) ?: return
         val repoManager = (application as OpenWristApplication).container.repoManager
@@ -96,14 +99,21 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** The screens of the app. Each one is an entry on the back stack. */
-sealed interface Screen {
+/**
+ * The screens of the app. Each one is an entry on the back stack, which is
+ * saved as a list of them when Android creates the activity anew.
+ */
+sealed interface Screen : Parcelable {
+    @Parcelize
     data object AppList : Screen
 
+    @Parcelize
     data object Search : Screen
 
+    @Parcelize
     data object Updates : Screen
 
+    @Parcelize
     data object Repositories : Screen
 
     /**
@@ -112,15 +122,18 @@ sealed interface Screen {
      * opened a second time would be the screen that is already open, with
      * whatever the user typed over the address, instead of a new one.
      */
+    @Parcelize
     data class AddRepository(
         val address: String = "",
         val linkNumber: Int = 0,
     ) : Screen
 
+    @Parcelize
     data class RepositoryDetails(
         val repoId: Long,
     ) : Screen
 
+    @Parcelize
     data class AppDetails(
         val packageName: String,
     ) : Screen
@@ -140,17 +153,22 @@ fun WearApp(
     newRepositoryLink: String? = null,
     onNewRepositoryLinkShown: () -> Unit = {},
 ) {
+    // Saved, so that when Android creates the activity anew, the user stays
+    // where they were. The intent only picks the first screens: read again,
+    // it would reopen a link the user had already left.
     val backStack =
-        remember {
+        rememberSaveable(saver = backStackSaver) {
             val start =
                 when {
                     repositoryLink != null -> addingFromLink(repositoryLink)
                     openUpdates -> listOf(Screen.AppList, Screen.Updates)
                     else -> listOf(Screen.AppList)
                 }
-            mutableStateListOf<Screen>().apply { addAll(start) }
+            start.toMutableStateList()
         }
-    var linksOpened by remember { mutableIntStateOf(0) }
+    // Saved with the back stack: a number that is counted again from zero
+    // could give a new link the key of a screen that is still saved.
+    var linksOpened by rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(newRepositoryLink) {
         val link = newRepositoryLink ?: return@LaunchedEffect
         linksOpened++
@@ -198,6 +216,13 @@ fun WearApp(
         }
     }
 }
+
+/** Saves the back stack as a plain list of its screens. */
+private val backStackSaver =
+    listSaver<SnapshotStateList<Screen>, Screen>(
+        save = { it.toList() },
+        restore = { it.toMutableStateList() },
+    )
 
 /** The screens a repository link opens: adding it, above the repositories and the app list. */
 private fun addingFromLink(
