@@ -51,7 +51,8 @@ fun AppDetailsScreen(packageName: String) {
     val canInstall by viewModel.canInstall.collectAsStateWithLifecycle()
     val uninstalling by viewModel.uninstalling.collectAsStateWithLifecycle()
     val uninstallError by viewModel.uninstallError.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(Unit) {
+    // Keyed like the view model: a new package means a new model that must load.
+    LifecycleResumeEffect(packageName) {
         viewModel.load()
         viewModel.checkCanInstall()
         onPauseOrDispose {}
