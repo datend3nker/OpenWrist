@@ -66,14 +66,18 @@ class AppDetailsViewModel(
     val uninstallError: StateFlow<Int?> = mutableUninstallError.asStateFlow()
 
     init {
-        load()
         // After an installation the installed version changed.
         viewModelScope.launch {
             installState.filter { it == InstallState.Installed }.collect { load() }
         }
     }
 
-    private fun load() {
+    /**
+     * Call when the screen is shown. This view model outlives the screen, and
+     * since the last visit a refresh may have found an update, or the app may
+     * have been changed outside OpenWrist.
+     */
+    fun load() {
         viewModelScope.launch {
             val details = watchApps.details(packageName)
             mutableState.value =
