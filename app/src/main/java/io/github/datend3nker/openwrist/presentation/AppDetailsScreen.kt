@@ -52,6 +52,7 @@ fun AppDetailsScreen(packageName: String) {
     val uninstalling by viewModel.uninstalling.collectAsStateWithLifecycle()
     val uninstallError by viewModel.uninstallError.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) {
+        viewModel.load()
         viewModel.checkCanInstall()
         onPauseOrDispose {}
     }
