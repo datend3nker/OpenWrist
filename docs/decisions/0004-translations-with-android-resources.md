@@ -1,7 +1,7 @@
 # 0004: Translations with Android string resources
 
-- **Status:** proposed
-- **Date:** 2026-10-09
+- **Status:** accepted
+- **Date:** 2026-10-09, accepted 2026-12-17
 
 ## Context
 
