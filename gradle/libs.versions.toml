@@ -16,7 +16,7 @@ junit = "4.13.2"
 mockk = "1.14.13"
 work = "2.12.0"
 # The Room version the F-Droid libraries resolve to; only for switching on write-ahead logging.
-room = "2.8.3"
+room = "2.8.5"
 
 [libraries]
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
