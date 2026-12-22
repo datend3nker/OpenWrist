@@ -13,7 +13,7 @@ fdroid = "0.2.0"
 lifecycle = "2.11.0"
 navigation3 = "1.2.0"
 junit = "4.13.2"
-mockk = "1.14.12"
+mockk = "1.14.13"
 work = "2.12.0"
 # The Room version the F-Droid libraries resolve to; only for switching on write-ahead logging.
 room = "2.8.3"
