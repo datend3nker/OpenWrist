@@ -66,6 +66,7 @@
     <string name="add_repository_hint">Repository address</string>
     <string name="add_repository_help">Address of an F-Droid compatible repository. If it ends with ?fingerprint=…, the key is checked too.</string>
     <string name="add_repository_load">Load</string>
+    <string name="add_repository_local_denied">To load this repository, allow Nearby devices in the app settings. Public repositories work without this permission.</string>
     <string name="add_repository_loading">Loading the repository…</string>
     <string name="add_repository_fingerprint">Key fingerprint: %1$s</string>
     <string name="add_repository_compare">Before adding, compare the fingerprint with the one the repository publishes.</string>

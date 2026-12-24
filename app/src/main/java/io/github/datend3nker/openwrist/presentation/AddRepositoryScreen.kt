@@ -1,5 +1,9 @@
 package io.github.datend3nker.openwrist.presentation
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
@@ -29,6 +33,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import io.github.datend3nker.openwrist.R
 import io.github.datend3nker.openwrist.repo.RefreshState
+import io.github.datend3nker.openwrist.repo.isLocalRepository
 import org.fdroid.repo.AddRepoError
 import org.fdroid.repo.AddRepoError.ErrorType
 import org.fdroid.repo.Added
@@ -54,6 +59,8 @@ fun AddRepositoryScreen(
     val listState = rememberTransformingLazyColumnState()
     // Kept here, so the address is still there after "Try again".
     val address = rememberTextFieldState(initialAddress)
+    var accessDenied by rememberSaveable(address.text.toString()) { mutableStateOf(false) }
+    val load = repositoryLoader(viewModel::load, onDenied = { accessDenied = true })
     // The view model and the library's state live as long as the activity, so
     // this screen can meet an add that an earlier visit or a link started.
     var addedHere by rememberSaveable { mutableStateOf(false) }
@@ -72,7 +79,7 @@ fun AddRepositoryScreen(
         TransformingLazyColumn(state = listState, contentPadding = contentPadding) {
             item { ListHeader { Text(stringResource(R.string.add_repository)) } }
             when (val current = state) {
-                None -> addressInput(address, onLoad = viewModel::load)
+                None -> addressInput(address, accessDenied, onLoad = load)
                 is Fetching ->
                     if (current.done) {
                         preview(
@@ -96,8 +103,35 @@ fun AddRepositoryScreen(
     }
 }
 
+/**
+ * RequestPermission returns immediately if access is already granted. Keep the
+ * exact address (including the fingerprint) while the system dialog is open.
+ */
+@Composable
+private fun repositoryLoader(
+    load: (String) -> Unit,
+    onDenied: () -> Unit,
+): (String) -> Unit {
+    var pending by rememberSaveable { mutableStateOf<String?>(null) }
+    val permission =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            val address = pending
+            pending = null
+            if (granted) address?.let(load) else onDenied()
+        }
+    return { address ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN && isLocalRepository(address)) {
+            pending = address
+            permission.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        } else {
+            load(address)
+        }
+    }
+}
+
 private fun TransformingLazyColumnScope.addressInput(
     address: TextFieldState,
+    accessDenied: Boolean,
     onLoad: (String) -> Unit,
 ) {
     item {
@@ -120,7 +154,10 @@ private fun TransformingLazyColumnScope.addressInput(
             enabled = address.text.isNotBlank(),
         )
     }
-    item { CenteredText(stringResource(R.string.add_repository_help), small = true) }
+    item {
+        val message = if (accessDenied) R.string.add_repository_local_denied else R.string.add_repository_help
+        CenteredText(stringResource(message), small = true)
+    }
 }
 
 private fun TransformingLazyColumnScope.preview(

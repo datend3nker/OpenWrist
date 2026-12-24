@@ -54,6 +54,7 @@
     <string name="add_repository_hint">Adresse des Repositorys</string>
     <string name="add_repository_help">Adresse eines F-Droid-kompatiblen Repositorys. Endet sie mit ?fingerprint=…, wird auch der Schlüssel geprüft.</string>
     <string name="add_repository_load">Laden</string>
+    <string name="add_repository_local_denied">Erlaube in den App-Einstellungen „Geräte in der Nähe“, um dieses Repository zu laden. Öffentliche Repositorys funktionieren ohne diese Berechtigung.</string>
     <string name="add_repository_loading">Repository wird geladen…</string>
     <string name="add_repository_fingerprint">Schlüssel-Fingerprint: %1$s</string>
     <string name="add_repository_compare">Vergleiche vor dem Hinzufügen den Fingerprint mit dem, den das Repository veröffentlicht.</string>
