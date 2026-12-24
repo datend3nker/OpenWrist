@@ -69,6 +69,13 @@ the repository stored, together with its apps. If the address carries a
 Without it, the key of the first download is trusted from then on, so the
 preview asks the user to compare the fingerprint.
 
+On Android 17 and later, tapping "Load" for a private or link-local IP
+address or a `.local` name requests Nearby devices access. Declining keeps
+the address editable. The check runs without a DNS lookup, so a public DNS
+name that resolves to a private address cannot trigger the prompt. The
+permission does not change Android's HTTPS policy. See
+[development](development.md#testing-a-local-repository) for HTTP testing.
+
 Repository links (`fdroidrepos://` and `fdroidrepo://`, as repositories
 publish them) open the same screen with the address filled in, so nothing
 has to be typed. The user still loads the preview and adds the repository.

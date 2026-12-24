@@ -61,6 +61,30 @@ switched on from OpenWrist. On watches without it:
 adb shell appops set io.github.datend3nker.openwrist REQUEST_INSTALL_PACKAGES allow
 ```
 
+## Testing a local repository
+
+Try a public repository first. On Android 17 or newer, only loading a local
+address should ask for Nearby devices. Deny access, check that the address
+is still editable, then retry and allow access. The preview should show the
+repository name and fingerprint. On older versions there is no prompt.
+
+Use HTTPS when possible. For an HTTP-only test server, Android also needs
+a cleartext exception for that specific host. For a local debug build, set
+`android:networkSecurityConfig="@xml/test_network"` on the application
+in `app/src/debug/AndroidManifest.xml` and create
+`app/src/debug/res/xml/test_network.xml` with the following content.
+Replace the example address with the test server's IP. Keep both files
+local and use the repository URL with its trusted fingerprint.
+
+```xml
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.1.10</domain>
+    </domain-config>
+</network-security-config>
+```
+
 ## Everyday commands
 
 ```sh

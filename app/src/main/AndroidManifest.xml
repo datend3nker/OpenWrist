@@ -5,6 +5,8 @@
     <uses-feature android:name="android.hardware.type.watch" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Requested on Android 17+ only when loading a local repository. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- The daily update check notifies about available updates. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- A refresh runs as a foreground service, so the watch does not freeze
